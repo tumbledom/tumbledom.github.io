@@ -18,6 +18,7 @@
   a.btn { display: inline-block; padding: 16px 28px; border-radius: 999px; background: #3fbf5a;
           color: #fff; font-weight: 700; font-size: 18px; text-decoration: none; }
   a.btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .code { margin-top: 18px; font-size: 14px; opacity: .7; }
 </style>
 </head>
 <body>
@@ -25,13 +26,26 @@
   <h1>TUMBLEDOM</h1>
   <p id="msg">Un ami t'invite à jouer avec lui !</p>
   <a class="btn" id="go" href="https://play.google.com/store/apps/details?id=com.lucas.gravisphere">Jouer sur Google Play</a>
+  <div class="code" id="code"></div>
 </main>
 <script>
+  // Invitation d'ami (Tumbledom, 2026-10-27). Le jeu installé s'ouvre AVANT cette page (lien
+  // vérifié, voir .well-known/assetlinks.json). Sinon : Google Play, avec le code glissé dans
+  // « referrer » — le jeu le relit après l'installation et affiche l'invitation.
+  // QR code ami (2026-11-02) : « ?a=CODE », le code ami PERMANENT du joueur. Le jeu ne rend jamais
+  // ami d'office : il propose d'envoyer une DEMANDE, que l'autre doit accepter.
   (function () {
-    var c = new URLSearchParams(location.search).get("c") || "";
-    if (!/^[A-Za-z0-9_-]{4,40}$/.test(c)) return;
+    var q = new URLSearchParams(location.search);
+    var c = q.get("c") || "", a = q.get("a") || "", ref = null;
+    if (/^[A-Za-z0-9]{7}$/.test(a)) {
+      ref = "ami=" + a.toUpperCase();
+      document.getElementById("msg").textContent = "Un joueur veut devenir ton ami ! Installe Tumbledom, puis envoie-lui ta demande.";
+    } else if (/^[A-Za-z0-9_-]{4,40}$/.test(c)) {
+      ref = "invite=" + c;
+    }
+    if (!ref) return;
     var store = "https://play.google.com/store/apps/details?id=com.lucas.gravisphere&referrer="
-              + encodeURIComponent("invite=" + c);
+              + encodeURIComponent(ref);
     document.getElementById("go").href = store;
     location.replace(store);
   })();
