@@ -16,14 +16,41 @@
   p { margin: 0 0 22px; line-height: 1.45; opacity: .9; }
   a.btn { display: inline-block; padding: 16px 28px; border-radius: 999px; background: #3fbf5a;
           color: #fff; font-weight: 700; font-size: 18px; text-decoration: none; }
+  #alt { margin: 18px 0 0; font-size: 14px; } #alt a { color: var(--text); display: inline-block; padding: 8px; }
   a.btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 </style>
 </head>
 <body>
 <main class="card">
   <h1>TUMBLEDOM</h1>
-  <p>Dévale, grossis, et fais la course contre tes amis.</p>
-  <a class="btn" href="https://play.google.com/store/apps/details?id=com.lucas.gravisphere">Jouer sur Google Play</a>
+  <p id="msg">Dévale, grossis, et fais la course contre tes amis.</p>
+  <a class="btn" id="go" href="https://play.google.com/store/apps/details?id=com.lucas.gravisphere">Jouer sur Google Play</a>
+  <p id="alt" hidden><a id="web" href="https://play.google.com/store/apps/details?id=com.lucas.gravisphere"></a></p>
 </main>
+<script>
+  // Le bouton, langue par langue. Sur Android, il ouvre DIRECTEMENT l'application Google Play : le petit navigateur
+  // d'Instagram ou de TikTok ne sait pas toujours passer d'une page play.google.com à l'application (2026-12-26).
+  // Si l'application Google Play n'est pas là, « browser_fallback_url » ouvre la page web.
+  (function () {
+    var T = {
+      fr: ["Dévale, grossis, et fais la course contre tes amis.", "Jouer sur Google Play", "Tumbledom n'existe que sur Android pour l'instant. Garde ce lien pour un téléphone ou une tablette Android !", "Rien ne s'ouvre ? Touche ici."],
+      en: ["Roll, grow and race against your friends.", "Play on Google Play", "Tumbledom is only on Android for now. Keep this link for an Android phone or tablet!", "Nothing opens? Tap here."],
+      es: ["Rueda, crece y compite contra tus amigos.", "Jugar en Google Play", "Por ahora, Tumbledom solo está en Android. ¡Guarda este enlace para un teléfono o una tableta Android!", "¿No se abre nada? Toca aquí."],
+      pt: ["Role, cresça e corra contra seus amigos.", "Jogar no Google Play", "Por enquanto, Tumbledom só existe no Android. Guarde este link para um celular ou tablet Android!", "Não abriu nada? Toque aqui."],
+      de: ["Roll los, werde größer und fahr Rennen gegen deine Freunde.", "Bei Google Play spielen", "Tumbledom gibt es im Moment nur für Android. Heb dir den Link für ein Android-Handy oder -Tablet auf!", "Es öffnet sich nichts? Tippe hier."],
+      it: ["Rotola, cresci e gareggia contro i tuoi amici.", "Gioca su Google Play", "Per ora Tumbledom è solo su Android. Tieni questo link per un telefono o un tablet Android!", "Non si apre niente? Tocca qui."]
+    };
+    var l = String(navigator.language || "en").slice(0, 2).toLowerCase(); if (!T[l]) l = "en";
+    var ua = navigator.userAgent || "", go = document.getElementById("go"), msg = document.getElementById("msg");
+    document.documentElement.lang = l; msg.textContent = T[l][0]; go.textContent = T[l][1];
+    if (/iPhone|iPad|iPod/.test(ua)) { msg.textContent = T[l][2]; go.style.display = "none"; return; }
+    var de = (new URLSearchParams(location.search).get("de") || "").toLowerCase().replace(/[^a-z]/g, "").slice(0, 12);   // ?de=insta, ?de=tiktok : pour savoir d'où viennent les installations
+    var q = "id=com.lucas.gravisphere" + (de ? "&referrer=" + encodeURIComponent("utm_source=" + de + "&utm_medium=bio") : "");
+    var web = "https://play.google.com/store/apps/details?" + q; go.href = web;
+    if (!/Android/.test(ua)) return;
+    var alt = document.getElementById("web"); alt.href = web; alt.textContent = T[l][3]; document.getElementById("alt").hidden = false;   // au cas où le navigateur de l'appli refuse « intent: »
+    go.href = "intent://details?" + q + "#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=" + encodeURIComponent(web) + ";end";
+  })();
+</script>
 </body>
 </html>
